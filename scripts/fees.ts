@@ -43,6 +43,19 @@ async function main() {
     const chain = createEthereumChain(['http://localhost:8545'], nodeInfo.l1ChainId);
     const l1Client = createExtendedL1Client(chain.rpcUrls, MNEMONIC, chain.chainInfo);
 
+    // === L1-L2 TRACING: Log L1 chain state and protocol contract addresses ===
+    const l1BlockNumber = await l1Client.getBlockNumber();
+    logger.info(`\n=== L1 Chain State ===`);
+    logger.info(`L1 Chain ID: ${nodeInfo.l1ChainId}`);
+    logger.info(`L1 Block Number: ${l1BlockNumber}`);
+    logger.info(`L1 RPC URL: http://localhost:8545`);
+    logger.info(`\n=== L1 Protocol Contract Addresses ===`);
+    const l1Addrs = nodeInfo.l1ContractAddresses;
+    for (const [name, addr] of Object.entries(l1Addrs)) {
+        logger.info(`  ${name}: ${addr}`);
+    }
+    logger.info(`=== End L1 Info ===\n`);
+
     // Setup Schnorr AccountManager
 
     const account1 = await deploySchnorrAccount(wallet);
@@ -61,8 +74,16 @@ async function main() {
         logger,
     );
 
+    logger.info(`\n=== L1→L2 Bridge: Depositing ETH on L1 portal ===`);
+    logger.info(`Recipient (L2): ${feeJuiceRecipient}`);
+    logger.info(`Amount: ${FEE_FUNDING_FOR_TESTER_ACCOUNT}`);
     const claim = await feeJuicePortalManager.bridgeTokensPublic(feeJuiceRecipient, FEE_FUNDING_FOR_TESTER_ACCOUNT, true);
 
+    logger.info(`\n=== L1→L2 Bridge: Message created ===`);
+    logger.info(`Message Leaf Index: ${claim.messageLeafIndex}`);
+    logger.info(`Claim Amount: ${claim.claimAmount}`);
+    logger.info(`Claim Secret: ${claim.claimSecret}`);
+    logger.info(`Status: ETH locked on L1, message in Inbox. Need ~2 L2 blocks before claimable.`);
     logger.info(`Fee Juice minted to ${feeJuiceRecipient} on L2.`)
 
     // set up sponsored fee payments
@@ -72,6 +93,8 @@ async function main() {
     const timeouts = getTimeouts();
 
     // Two arbitrary txs to make the L1 message available on L2
+    // (L1 messages need ~2 L2 blocks to become consumable)
+    logger.info(`\n=== Advancing L2 blocks to make L1 message consumable ===`);
     // Simulate before sending to surface revert reasons
     const podRacingDeploy = PodRacingContract.deploy(wallet, account1.address);
     await podRacingDeploy.simulate({ from: account1.address });
@@ -90,11 +113,14 @@ async function main() {
     });
 
     // Claim Fee Juice & Pay Fees yourself
+    logger.info(`\n=== L2 Claim: Consuming L1 message and deploying account ===`);
+    logger.info(`Claiming bridged Fee Juice + deploying account in one tx`);
 
     const claimAndPay = new FeeJuicePaymentMethodWithClaim(account2.address, claim);
     const deployMethod = await account2.getDeployMethod();
     await deployMethod.send({ from: NO_FROM, fee: { paymentMethod: claimAndPay }, wait: { timeout: timeouts.deployTimeout } });
-    logger.info(`New account at ${account2.address} deployed using claimed funds for fees.`)
+    logger.info(`New account at ${account2.address} deployed using claimed funds for fees.`);
+    logger.info(`L1→L2 lifecycle complete: ETH on L1 → Inbox message → Fee Juice on L2 → account deployed`)
 
     // Pay fees yourself
 
@@ -187,6 +213,20 @@ async function main() {
         wait: { timeout: timeouts.txTimeout }
     });
     logger.info(`Transfer paid with fees from Sponsored FPC.`)
+
+    // === SUMMARY ===
+    logger.info(`\n${'='.repeat(60)}`);
+    logger.info(`=== L1-L2 Integration Summary ===`);
+    logger.info(`${'='.repeat(60)}`);
+    logger.info(`L1 Chain: Anvil (chain ID ${nodeInfo.l1ChainId}) at http://localhost:8545`);
+    logger.info(`L2 Node: Aztec at http://localhost:8080`);
+    logger.info(`\nPortal flow: L1 ETH → FeeJuice Portal → Inbox → L2 claim → Fee Juice`);
+    logger.info(`\nFee strategies demonstrated:`);
+    logger.info(`  1. Fee Juice (bridged from L1) — requires L1 interaction`);
+    logger.info(`  2. Private FPC — private token swap for fees`);
+    logger.info(`  3. Public FPC — public token swap for fees`);
+    logger.info(`  4. Sponsored — pre-deployed FPC pays, no user cost`);
+    logger.info(`${'='.repeat(60)}\n`);
 }
 
 main()
