@@ -32,6 +32,7 @@ RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | b
 
 # Add node and npm to path
 ENV PATH="${NVM_DIR}/versions/node/v${NODE_VERSION}/bin:${PATH}"
-RUN npm i -g yarn
+RUN curl -fsSL https://bun.sh/install | bash
+ENV PATH="/root/.bun/bin:${PATH}"
 RUN curl -fsSL "https://install.aztec.network/${AZTEC_VERSION}" \
     | VERSION="${AZTEC_VERSION}" bash -s

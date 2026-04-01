@@ -264,12 +264,12 @@ The `.devcontainer/` configures:
 - **Docker-in-Docker** for running the Aztec local network
 - **Aztec CLI** installed via `curl -fsSL "https://install.aztec.network/4.2.0-aztecnr-rc.2" | VERSION="4.2.0-aztecnr-rc.2" bash -s`
 - **VS Code extension:** `noir-lang.vscode-noir` for Noir syntax highlighting
-- **Dependencies:** `yarn install` runs automatically
+- **Dependencies:** `bun install` runs automatically
 
 ### 2.2 — Compile the Contract
 
 ```bash
-yarn compile
+bun run compile
 ```
 
 This runs `aztec compile`, which compiles the Noir contract in `src/main.nr` to artifacts in `./target/`. This is like running `forge build` in Foundry.
@@ -277,7 +277,7 @@ This runs `aztec compile`, which compiles the Noir contract in `src/main.nr` to 
 Then generate TypeScript bindings:
 
 ```bash
-yarn codegen
+bun run codegen
 ```
 
 This runs `aztec codegen target --outdir src/artifacts` and generates `./src/artifacts/PodRacing.ts` — a TypeScript wrapper class (like TypeChain for Solidity). The generated `PodRacingContract` class gives you:
@@ -291,7 +291,7 @@ This runs `aztec codegen target --outdir src/artifacts` and generates `./src/art
 ### 2.3 — Run Noir Unit Tests (No Network Required)
 
 ```bash
-yarn test:nr
+bun run test:nr
 ```
 
 This runs `aztec test`, which uses Aztec's **TXE** (Testing eXecution Environment) — a lightweight test runtime similar to Foundry's `forge test`. No network or Docker required.
@@ -364,7 +364,7 @@ curl -fsSL "https://install.aztec.network/${VERSION}" | VERSION="${VERSION}" bas
 **Project dependencies:**
 
 ```bash
-yarn install
+bun install
 ```
 
 ### 3.2 — Start the Local Network
@@ -443,7 +443,7 @@ The `SponsoredFPC` is a canonical Fee Payment Contract deployed at a determinist
 **Run it:**
 
 ```bash
-yarn deploy-account
+bun run deploy-account
 ```
 
 Save the output (secret key, signing key, salt) to a `.env` file. See `.env.example` for the format:
@@ -471,7 +471,7 @@ AZTEC_ENV=local-network
 **Run it:**
 
 ```bash
-yarn deploy
+bun run deploy
 ```
 
 The output includes the contract address, admin address, and instantiation data (salt, deployer, constructor args). Save these for interacting with the contract later.
@@ -490,7 +490,7 @@ The output includes the contract address, admin address, and instantiation data 
 Set the env vars from your deploy output, then run:
 
 ```bash
-yarn interaction-existing-contract
+bun run interaction-existing-contract
 ```
 
 ### 4.4 — Run E2E Tests
@@ -517,13 +517,13 @@ Key tests:
 
 ```bash
 # Both Noir unit tests and TypeScript E2E tests
-yarn test
+bun run test
 
 # Just TypeScript E2E tests (requires local network running)
-yarn test:js
+bun run test:js
 
 # Just Noir unit tests (no network required)
-yarn test:nr
+bun run test:nr
 ```
 
 ---
@@ -539,7 +539,7 @@ Add a `forfeit_game` function to `src/main.nr` that lets a player concede.
 Compile and regenerate TypeScript bindings:
 
 ```bash
-yarn compile && yarn codegen
+bun run compile && bun run codegen
 ```
 
 ### 5.2 — Write a Noir Test
@@ -549,7 +549,7 @@ Add a test to `src/test/pod_racing.nr`.
 Run:
 
 ```bash
-yarn test:nr
+bun run test:nr
 ```
 
 ### 5.3 — Write a TypeScript E2E Test
@@ -559,7 +559,7 @@ Add a test case to `src/test/e2e/index.test.ts`.
 Run:
 
 ```bash
-yarn test:js
+bun run test:js
 ```
 
 ### 5.4 — Ideas for Further Modifications
@@ -589,7 +589,7 @@ It then deploys a Token contract from wallet1, creates an account on wallet2, mi
 Key concept: `wallet2.registerContract(...)` is necessary because wallet2's PXE doesn't automatically know about contracts deployed by wallet1. Each PXE maintains its own registry.
 
 ```bash
-yarn multiple-wallet
+bun run multiple-wallet
 ```
 
 ### 6.2 — Fee Payment Strategies
@@ -605,7 +605,7 @@ yarn multiple-wallet
 4. **Public fees** (`PublicFeePaymentMethod`) — Same FPC mechanism but the token transfer is public.
 
 ```bash
-yarn fees
+bun run fees
 ```
 
 ### 6.3 — Transaction Profiling
@@ -617,7 +617,7 @@ yarn fees
 The `.profile()` method runs the transaction through the prover and returns detailed metrics about gate counts and proving time.
 
 ```bash
-yarn profile
+bun run profile
 ```
 
 ### 6.4 — Querying Blocks
@@ -627,7 +627,7 @@ yarn profile
 #include_code get-block /scripts/get_block.ts typescript
 
 ```bash
-yarn get-block
+bun run get-block
 ```
 
 ---
@@ -671,28 +671,28 @@ yarn get-block
 
 | Command                              | Description                                        |
 | ------------------------------------ | -------------------------------------------------- |
-| `yarn compile`                       | Compile Noir contract to `./target/`               |
-| `yarn codegen`                       | Generate TypeScript bindings to `./src/artifacts/` |
-| `yarn test`                          | Run both Noir and TypeScript tests                 |
-| `yarn test:nr`                       | Run Noir unit tests only (no network)              |
-| `yarn test:js`                       | Run TypeScript E2E tests (needs local network)     |
-| `yarn deploy`                        | Deploy account + contract to local network         |
-| `yarn deploy-account`                | Deploy a Schnorr account                           |
-| `yarn interaction-existing-contract` | Interact with a deployed contract                  |
-| `yarn multiple-wallet`               | Multi-PXE demo                                     |
-| `yarn fees`                          | Fee payment methods demo                           |
-| `yarn profile`                       | Profile a transaction                              |
-| `yarn read-logs`                     | Demo debug logging utility                         |
-| `yarn get-block`                     | Query block data                                   |
-| `yarn clean`                         | Delete `./src/artifacts` and `./target`            |
-| `yarn clear-store`                   | Delete `./store` (PXE data)                        |
+| `bun run compile`                       | Compile Noir contract to `./target/`               |
+| `bun run codegen`                       | Generate TypeScript bindings to `./src/artifacts/` |
+| `bun run test`                          | Run both Noir and TypeScript tests                 |
+| `bun run test:nr`                       | Run Noir unit tests only (no network)              |
+| `bun run test:js`                       | Run TypeScript E2E tests (needs local network)     |
+| `bun run deploy`                        | Deploy account + contract to local network         |
+| `bun run deploy-account`                | Deploy a Schnorr account                           |
+| `bun run interaction-existing-contract` | Interact with a deployed contract                  |
+| `bun run multiple-wallet`               | Multi-PXE demo                                     |
+| `bun run fees`                          | Fee payment methods demo                           |
+| `bun run profile`                       | Profile a transaction                              |
+| `bun run read-logs`                     | Demo debug logging utility                         |
+| `bun run get-block`                     | Query block data                                   |
+| `bun run clean`                         | Delete `./src/artifacts` and `./target`            |
+| `bun run clear-store`                   | Delete `./store` (PXE data)                        |
 
 ### C. Troubleshooting
 
 | Problem                                                  | Solution                                                                 |
 | -------------------------------------------------------- | ------------------------------------------------------------------------ |
 | "Store" or PXE errors after restarting the local network | Delete `./store`: `rm -rf ./store`                                       |
-| Compilation errors after updating dependencies           | Run `yarn compile` again                                                 |
+| Compilation errors after updating dependencies           | Run `bun run compile` again                                                 |
 | "Contract not registered" error                          | Call `wallet.registerContract(instance, artifact)` before interacting    |
 | Account not found                                        | Ensure `.env` has correct `SECRET`, `SIGNING_KEY`, and `SALT` values     |
 | Local network not starting                               | Ensure Docker is running and the correct Aztec version is installed      |

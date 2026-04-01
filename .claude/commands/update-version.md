@@ -84,7 +84,7 @@ Verify with `aztec --version`.
 
 ### Step 6b: Install dependencies
 
-Run `yarn install` to pull new `@aztec/*` package versions and update `yarn.lock`.
+Run `bun install` to pull new `@aztec/*` package versions and update `bun.lock`.
 
 ### Step 7: Research API changes in the new version
 
@@ -132,15 +132,15 @@ Based on the API research from Step 7, update the contract source files as neede
 
 ### Step 9: Compile the contract
 
-Run `yarn compile` to compile the Noir contract with the new Aztec version.
+Run `bun run compile` to compile the Noir contract with the new Aztec version.
 
 If compilation fails, read the error messages carefully and fix the contract code. Use `aztec_search_code` and `aztec_search_docs` to look up correct patterns for the new version. Iterate until compilation succeeds.
 
-Then run `yarn codegen` to regenerate the TypeScript artifacts from the compiled contract.
+Then run `bun run codegen` to regenerate the TypeScript artifacts from the compiled contract.
 
 ### Step 10: Update TypeScript files
 
-Based on the API research from Step 7 and any changes revealed by `yarn codegen`, update TypeScript files as needed.
+Based on the API research from Step 7 and any changes revealed by `bun run codegen`, update TypeScript files as needed.
 
 **Utility files (update first — other files depend on these):**
 - `src/utils/setup_wallet.ts` — Wallet creation, PXE setup
@@ -173,7 +173,7 @@ Based on the API research from Step 7 and any changes revealed by `yarn codegen`
 
 ### Step 11: Run Noir TXE tests
 
-Run `yarn test:nr` to execute the Noir unit tests in the TXE simulator (no network needed).
+Run `bun run test:nr` to execute the Noir unit tests in the TXE simulator (no network needed).
 
 If tests fail, diagnose and fix the contract test code. Iterate until tests pass.
 
@@ -182,20 +182,20 @@ If tests fail, diagnose and fix the contract test code. Iterate until tests pass
 **Prerequisites:** The local network must already be running (`aztec start --local-network`). If it's not running, tell the user to start it and wait for confirmation before proceeding.
 
 1. Clear stale PXE state: `rm -rf ./store`
-2. Run E2E tests: `yarn test:js`
+2. Run E2E tests: `bun run test:js`
 
 If tests fail:
 - Read the error output carefully
 - Fix the relevant TypeScript test or utility files
 - Use `aztec_search_code` or `aztec_search_docs` to look up correct API usage for the new version
-- Re-run `yarn test:js` until tests pass
+- Re-run `bun run test:js` until tests pass
 
 ### Step 13: Rebuild ONBOARDING.md
 
 If any source files with `docs:start`/`docs:end` markers were modified, rebuild the onboarding docs:
 
 ```bash
-yarn docs:build
+bun run docs:build
 ```
 
 Marker files: `src/main.nr`, `src/race.nr`, `src/game_round_note.nr`, `src/test/utils.nr`, `src/test/helpers.nr`, `src/test/pod_racing.nr`, `src/utils/sponsored_fpc.ts`
@@ -207,4 +207,4 @@ Report:
 - All files modified (version refs, contract code, TypeScript code)
 - Test results (TXE and E2E)
 - Any remaining issues or manual steps needed
-- Remind user to verify devnet compatibility separately if needed (`yarn test::devnet`)
+- Remind user to verify devnet compatibility separately if needed (`AZTEC_ENV=devnet bun run test`)

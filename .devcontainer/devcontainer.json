@@ -3,7 +3,7 @@
     "context": ".",
     "dockerfile": "Dockerfile"
   },
-  "postCreateCommand": "yarn ",
+  "postCreateCommand": "bun install",
   "customizations": {
     // Configure properties specific to VS Code.
     "vscode": {

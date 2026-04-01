@@ -22,7 +22,7 @@ This repo connects to a locally running Aztec local network by default, but can 
 
 - **Testnet**: `AZTEC_ENV=testnet` — test network on the `testnet` branch
 
-Set the variable in a `.env` file or prefix a command, e.g. `AZTEC_ENV=testnet yarn deploy`.
+Set the variable in a `.env` file or prefix a command, e.g. `AZTEC_ENV=testnet bun run deploy`.
 
 > **Branch model:** Local development code lives on the `next` branch. Testnet code lives on the `testnet` branch. Each branch may run a different Aztec version.
 
@@ -42,7 +42,7 @@ Set the variable in a `.env` file or prefix a command, e.g. `AZTEC_ENV=testnet y
 
 ## 🚀 **Getting Started**
 
-Use **Node.js version 22.15.0**.
+This fork uses **[Bun](https://bun.sh)** exclusively as the JavaScript runtime and package manager.
 
 [Start your codespace from the codespace dropdown](https://docs.github.com/en/codespaces/getting-started/quickstart).
 
@@ -51,6 +51,12 @@ Install the **Aztec toolkit** (local network, CLI, and other tooling) at the cor
 ```bash
 export VERSION=4.2.0-aztecnr-rc.2
 curl -fsSL "https://install.aztec.network/${VERSION}" | VERSION="${VERSION}" bash -s
+```
+
+Then install **Bun** (if not already installed):
+
+```bash
+curl -fsSL https://bun.sh/install | bash
 ```
 
 Then install project dependencies:
@@ -77,9 +83,9 @@ aztec start --local-network
 Run scripts and tests with default local network configuration:
 
 ```bash
-yarn compile && yarn codegen  # Compile contract and generate TS
-yarn deploy       # Deploy to local network
-yarn test         # Run tests on local network
+bun run compile && bun run codegen  # Compile contract and generate TS
+bun run deploy       # Deploy to local network
+bun run test         # Run tests on local network
 ```
 
 ### Running on Testnet
@@ -87,13 +93,13 @@ yarn test         # Run tests on local network
 All scripts support a `::testnet` suffix:
 
 ```bash
-yarn deploy::testnet              # Deploy to testnet
-yarn test::testnet                # Run tests on testnet
-yarn deploy-account::testnet      # Deploy account to testnet
-yarn interaction-existing-contract::testnet  # Interact with testnet contracts
+AZTEC_ENV=testnet bun run deploy              # Deploy to testnet
+AZTEC_ENV=testnet bun run test                # Run tests on testnet
+AZTEC_ENV=testnet bun run deploy-account      # Deploy account to testnet
+AZTEC_ENV=testnet bun run interaction-existing-contract  # Interact with testnet contracts
 ```
 
-The `::testnet` suffix sets `AZTEC_ENV=testnet`, loading configuration from `config/testnet.json`.
+Prefix with `AZTEC_ENV=testnet` to load configuration from `config/testnet.json`.
 
 > **Note:** Testnet code should be developed and merged into the `testnet` branch, not `next`. The `testnet` branch may use a different Aztec version than the `next` branch.
 
@@ -102,7 +108,7 @@ The `::testnet` suffix sets `AZTEC_ENV=testnet`, loading configuration from `con
 ## 📦 **Install Packages**
 
 ```bash
-yarn install
+bun install
 ```
 
 ---
@@ -116,7 +122,7 @@ aztec compile
 or
 
 ```bash
-yarn compile
+bun run compile
 ```
 
 ---
@@ -126,7 +132,7 @@ yarn compile
 Generate the **contract artifact JSON** and TypeScript interface:
 
 ```bash
-yarn codegen
+bun run codegen
 ```
 
 ---
@@ -144,13 +150,13 @@ aztec start --local-network
 Then run an example contract deployment profile with:
 
 ```bash
-yarn profile
+bun run profile
 ```
 
 You can specify the bb binary path for faster native proving, e.g.
 
 ```bash
-BB_BINARY_PATH="/home/user/.bb/bb" BB_WORKING_DIRECTORY="/tmp/bb" CRS_PATH="/tmp/bb" yarn profile
+BB_BINARY_PATH="/home/user/.bb/bb" BB_WORKING_DIRECTORY="/tmp/bb" CRS_PATH="/tmp/bb" bun run profile
 ```
 
 See the [demo-wallet for an example](https://github.com/AztecProtocol/demo-wallet/blob/main/app/scripts/copyBB.js) of how to fetch the appropriate bb binary (version and OS) in an application.
@@ -166,12 +172,12 @@ aztec start --local-network
 Then test with:
 
 ```bash
-yarn test
+bun run test
 ```
 
 Testing will run the **TypeScript E2E tests** defined in `./src/test/e2e/`, as well as the [Aztec Testing eXecution Environment (TXE)](https://docs.aztec.network/developers/guides/smart_contracts/testing) tests defined in [`./src/test/`](./src/test/) (imported in the contract file with `mod test;`).
 
-Note: The TypeScript tests require a running local network. The Noir TXE tests (`yarn test:nr`) run without a network.
+Note: The TypeScript tests require a running local network. The Noir TXE tests (`bun run test:nr`) run without a network.
 
 ---
 
@@ -186,7 +192,7 @@ You can find a handful of scripts in the `./scripts` folder.
 - `./scripts/profile_deploy.ts` shows how to profile a transaction and print the results.
 - `./scripts/interaction_existing_contract.ts` demonstrates how to interact with an already deployed pod racing contract, including creating games.
 - `./scripts/get_block.ts` is an example of how to retrieve and display block information from the Aztec node.
-- `./scripts/read_debug_logs.ts` demonstrates the `#[external("utility")]` pattern for client-side state inspection — runs a full game lifecycle, then calls the `debug_game_state` utility function to read public state and log it via `debug_log_format` without an on-chain transaction. Run with `yarn read-logs` (`LOG_LEVEL` is pre-configured by the yarn script).
+- `./scripts/read_debug_logs.ts` demonstrates the `#[external("utility")]` pattern for client-side state inspection — runs a full game lifecycle, then calls the `debug_game_state` utility function to read public state and log it via `debug_log_format` without an on-chain transaction. Run with `bun run read-logs` (`LOG_LEVEL` is pre-configured by the bun script).
 
 ### Utility Functions
 

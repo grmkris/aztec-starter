@@ -7,7 +7,7 @@
 // 1. Check the logs of your local Aztec node/sandbox
 // 2. Look for messages like "Creating game {game_id} by player {player}"
 //
-// Run with: AZTEC_ENV=local-network yarn test:js --testPathPattern=public_logging
+// Run with: AZTEC_ENV=local-network bun run test:js --testPathPattern=public_logging
 
 import { PodRacingContract } from "../../artifacts/PodRacing.js"
 import { SponsoredFeePaymentMethod } from '@aztec/aztec.js/fee';

@@ -4,11 +4,11 @@
 // through the PXE oracle during .simulate() and through the node during .send().
 // Set LOG_LEVEL to see them in stdout:
 //
-//   LOG_LEVEL='info; debug:contract_log' yarn read-logs
+//   LOG_LEVEL='info; debug:contract_log' bun run read-logs
 //
 // Or for maximum verbosity:
 //
-//   LOG_LEVEL=debug yarn read-logs
+//   LOG_LEVEL=debug bun run read-logs
 
 import { PodRacingContract } from "../src/artifacts/PodRacing.js";
 import { createLogger } from "@aztec/foundation/log";
